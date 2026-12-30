@@ -9,10 +9,11 @@ module Calculations
         attr_reader :category, :event
         attr_accessor :rejection_reason
 
-        def initialize(category, event = nil, discipline: nil)
+        def initialize(category, event = nil, discipline: nil, field_size: nil)
           @category = category
           @discipline = discipline
           @event = event
+          @field_size = field_size
           @rejected = false
 
           validate!
@@ -27,7 +28,7 @@ module Calculations
         end
 
         def field_size
-          results.size
+          @field_size || results.size
         end
 
         def name # rubocop:disable Rails/Delegate

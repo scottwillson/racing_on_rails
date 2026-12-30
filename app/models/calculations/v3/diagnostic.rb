@@ -211,6 +211,9 @@ class Calculations::V3::Diagnostic
       notes << "HAS A CATEGORY MAPPING, but still rejected"
     end
     notes << "sanctioned by #{race.event.sanctioned_by.inspect}" if reasons.key?("sanctioned_by")
+    multiplier = calculation.model_events[race.event_id].multiplier
+    notes << "multiplier x#{multiplier}" if multiplier != 1
+    notes << "field size #{calculation.field_size(race)}" if calculation.field_size(race) >= 75
     notes << "event type #{race.event.type.inspect}" if reasons.key?("calculated") || reasons.key?("event_type")
     notes
   end

@@ -44,7 +44,8 @@ module Calculations
         end
 
         def self.field_size_multiplier(source_result, rules)
-          if rules.field_size_bonus? && source_result.field_size >= 75
+          # Championships and other events with a multiplier don't also get the field size bonus
+          if rules.field_size_bonus? && source_result.field_size >= 75 && multiplier(source_result) == 1
             1.5
           else
             1.0

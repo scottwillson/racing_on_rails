@@ -21,6 +21,11 @@ module Calculations::V3::CalculationConcerns::RulesConcerns
     disciplines.any?
   end
 
+  # Championships count double for all BARs: road_bar, cyclocross_bar, etc., but not for series overalls
+  def double_points_for_championships?
+    key.to_s.end_with?("_bar")
+  end
+
   def model_mapping(mapping)
     mapping_category = Calculations::V3::Models::Category.new(mapping.category.name)
 
@@ -37,6 +42,7 @@ module Calculations::V3::CalculationConcerns::RulesConcerns
       association_sanctioned_only: association_sanctioned_only,
       category_rules: category_rules,
       disciplines: model_disciplines,
+      double_points_for_championships: double_points_for_championships?,
       double_points_for_last_event: double_points_for_last_event?,
       field_size_bonus: field_size_bonus?,
       group_by: group_by,

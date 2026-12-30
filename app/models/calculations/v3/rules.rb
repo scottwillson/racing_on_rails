@@ -7,6 +7,7 @@ module Calculations
                   :association_sanctioned_only,
                   :category_rules,
                   :disciplines,
+                  :double_points_for_championships,
                   :field_size_bonus,
                   :group_by,
                   :maximum_events,
@@ -30,6 +31,7 @@ module Calculations
         association_sanctioned_only: false,
         category_rules: [],
         disciplines: [],
+        double_points_for_championships: false,
         double_points_for_last_event: false,
         field_size_bonus: false,
         group_by: "category",
@@ -51,6 +53,7 @@ module Calculations
         @association_sanctioned_only = association_sanctioned_only
         @category_rules = category_rules
         @disciplines = disciplines
+        @double_points_for_championships = double_points_for_championships
         @double_points_for_last_event = double_points_for_last_event
         @field_size_bonus = field_size_bonus
         @group_by = group_by
@@ -80,6 +83,10 @@ module Calculations
 
       def categories?
         !categories.empty?
+      end
+
+      def double_points_for_championships?
+        @double_points_for_championships
       end
 
       def double_points_for_last_event?
@@ -136,7 +143,9 @@ module Calculations
           association_sanctioned_only: association_sanctioned_only,
           categories: categories.map(&:name),
           disciplines: disciplines.map(&:name),
+          double_points_for_championships: double_points_for_championships?,
           double_points_for_last_event: double_points_for_last_event?,
+          field_size_bonus: field_size_bonus?,
           group_by: group_by,
           maximum_events: maximum_events,
           members_only: members_only?,

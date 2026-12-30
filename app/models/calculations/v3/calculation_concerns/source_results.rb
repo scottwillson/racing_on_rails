@@ -3,6 +3,8 @@
 module Calculations::V3::CalculationConcerns::SourceResults
   extend ActiveSupport::Concern
 
+  CHAMPIONSHIP_NAME = /\bchampionships?\b(?!\s+series)/i.freeze
+
   def associations_by_name
     return @associations_by_name if @associations_by_name
 
@@ -20,6 +22,7 @@ module Calculations::V3::CalculationConcerns::SourceResults
     @model_categories = nil
     @model_events = nil
     @model_source_events = nil
+    @results_count_by_race_id = nil
     @source_result_category_names = nil
     @source_result_events = nil
   end
@@ -92,7 +95,28 @@ module Calculations::V3::CalculationConcerns::SourceResults
 
   def multiplier(event_id)
     event = calculations_events.detect { |e| e.event_id == event_id }
-    event&.multiplier || 1
+    return event.multiplier if event
+    return 2 if double_points_for_championships? && championship?(source_result_event(event_id))
+
+    1
+  end
+
+  # Association's own championship, by name. "OBRA CX Championship," but not each event in a "Championship Series."
+  # Add event to calculation's events with a multiplier to override.
+  def championship?(event)
+    return false unless associations_by_name[event.sanctioned_by]&.id == RacingAssociation.current.id
+
+    names = [event.name]
+    names << source_result_event(event.parent_id).name if event.parent_id
+    names.any? { |name| name&.match?(CHAMPIONSHIP_NAME) }
+  end
+
+  # Same as Race#field_size, but with a single query for all races
+  def field_size(race)
+    return race[:field_size] if race[:field_size].to_i.positive?
+
+    @results_count_by_race_id ||= Result.where(year: year).group(:race_id).count
+    @results_count_by_race_id.fetch(race.id, 0)
   end
 
   def person_participant(source_result)
@@ -131,7 +155,12 @@ module Calculations::V3::CalculationConcerns::SourceResults
         Calculations::V3::Models::SourceResult.new(
           age: result.racing_age,
           date: result.date,
-          event_category: Calculations::V3::Models::EventCategory.new(category, event, discipline: race_discipline(result.race)),
+          event_category: Calculations::V3::Models::EventCategory.new(
+            category,
+            event,
+            discipline: race_discipline(result.race),
+            field_size: field_size(result.race)
+          ),
           id: result.id,
           participant: model_participant(result),
           place: result.place,
